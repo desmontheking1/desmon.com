@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ScreenBuddy – Dein Entertainment KI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#07070f;--bg2:#0d0d1a;--bg3:#111827;--nav:#07070fee;
+  --border:#1a1a2e;--border2:#252540;--text:#e0e0e0;--text2:#aaa;
+  --text3:#555;--input:#080810;--card:#0d0d1a;
+}
+.light{
+  --bg:#f4f4fc;--bg2:#ffffff;--bg3:#eeeeff;--nav:#ffffffee;
+  --border:#dde0f0;--border2:#c8ccee;--text:#1a1a2e;--text2:#555;
+  --text3:#999;--input:#f0f0fc;--card:#ffffff;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;transition:background .3s,color .3s;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:#1a1a2e;border-radius:2px;}
+input,button{font-family:'Inter',sans-serif;}
+input::placeholder{color:var(--text3);}
+button{cursor:pointer;}
+button:active{opacity:.8;}
+a{text-decoration:none;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:200;background:var(--nav);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-inner{display:flex;align-items:center;height:56px;padding:0 14px;max-width:980px;margin:0 auto;gap:4px;}
+.logo-btn{background:transparent;border:none;display:flex;align-items:center;gap:8px;padding:0 4px;flex-shrink:0;}
+.logo-text{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;background:linear-gradient(90deg,#ff2d78,#00c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-tabs{display:flex;flex:1;overflow-x:auto;margin-left:6px;scrollbar-width:none;}
+.nav-tabs::-webkit-scrollbar{display:none;}
+.nav-tab{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text3);font-size:11px;font-weight:700;padding:0 11px;height:56px;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px;flex-shrink:0;letter-spacing:.5px;}
+.nav-tab.active{border-bottom-color:var(--tab-color,#ff2d78);color:var(--tab-color,#ff2d78);}
+.nav-right{display:flex;align-items:center;gap:5px;margin-left:auto;flex-shrink:0;}
+.nav-btn{background:transparent;border:1px solid var(--border);border-radius:9px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:var(--text3);position:relative;}
+.nav-btn-text{background:transparent;border:1px solid var(--border);border-radius:9px;padding:0 10px;height:34px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--text3);}
+.premium-btn{background:linear-gradient(135deg,#ffdd00,#ff6b00);border:none;border-radius:20px;padding:6px 12px;color:#000;font-size:10px;font-weight:800;display:flex;align-items:center;gap:5px;}
+.badge-count{position:absolute;top:-4px;right:-4px;background:#ff2d78;color:#fff;font-size:8px;font-weight:800;width:15px;height:15px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.mob-btn{display:none;}
+.mob-menu{display:none;background:var(--bg2);border-top:1px solid var(--border);padding:10px 14px 14px;}
+.mob-menu.open{display:block;}
+.mob-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.mob-tag{background:transparent;border:1px solid var(--border);color:var(--text3);font-size:11px;padding:6px 14px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;}
+.mob-tag.active{background:rgba(255,45,120,.13);border-color:rgba(255,45,120,.3);color:#ff2d78;}
+
+/* PAGES */
+.page{display:none;max-width:980px;margin:0 auto;}
+.page.active{display:block;}
+
+/* HERO */
+.hero{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:50px 16px 28px;position:relative;overflow:hidden;}
+.hero-glow1{position:absolute;top:8%;left:50%;transform:translateX(-50%);width:700px;height:600px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,45,120,.08),transparent 68%);pointer-events:none;}
+.hero-glow2{position:absolute;bottom:10%;right:8%;width:350px;height:350px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,200,255,.06),transparent 70%);pointer-events:none;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,9vw,64px);letter-spacing:6px;text-align:center;background:linear-gradient(90deg,#ff2d78,#fff 48%,#00c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:5px;}
+.light .hero-title{background:linear-gradient(90deg,#ff2d78,#1a1a2e 48%,#0074d8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:clamp(8px,2.2vw,11px);color:var(--text3);letter-spacing:4px;margin-bottom:28px;text-align:center;}
+
+/* MASCOT */
+.mascot-wrap{transition:transform .8s cubic-bezier(.68,-.55,.27,1.55);display:inline-block;}
+.mascot-wrap.up{transform:translateY(-14px) rotate(-4deg);}
+.mascot-wrap:not(.up){transform:translateY(0) rotate(3deg);}
+
+/* COLOR DOTS */
+.color-dots{display:flex;gap:9px;margin-top:4px;margin-bottom:18px;}
+.color-dot{width:21px;height:21px;border-radius:50%;border:2.5px solid transparent;transition:transform .2s;}
+.color-dot.active{border-color:#fff;transform:scale(1.4);}
+
+/* SEARCH */
+.search-wrap{width:100%;max-width:520px;}
+.search-box{position:relative;margin-bottom:12px;}
+.search-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:14px;color:var(--text);font-size:13px;padding:14px 52px 14px 42px;outline:none;box-shadow:0 0 40px rgba(255,45,120,.07);}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;}
+.search-go{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:linear-gradient(135deg,#ff2d78,#9b30ff);border:none;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;}
+.ai-reply{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start;}
+.ai-avatar{width:30px;height:30px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,#ff2d78,#9b30ff);display:flex;align-items:center;justify-content:center;}
+.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;}
+.chip{background:transparent;border:1px solid var(--border);color:var(--text3);font-size:10px;padding:4px 12px;border-radius:20px;}
+.welcome-chip{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:9px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text);}
+
+/* SECTIONS */
+.section-wrap{padding:0 14px;max-width:920px;margin:0 auto;}
+.section-label{font-size:10px;color:var(--text3);letter-spacing:3px;font-weight:700;margin-bottom:14px;}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.section-header span{font-size:10px;font-weight:700;letter-spacing:2px;}
+
+/* CARDS */
+.cards-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.cards-scroll::-webkit-scrollbar{display:none;}
+.card{border-radius:14px;overflow:hidden;flex:0 0 auto;width:158px;background:var(--card);border:1px solid var(--border);transition:transform .3s,box-shadow .3s;position:relative;}
+.card:hover{transform:translateY(-8px) scale(1.03);}
+.card img{width:100%;height:225px;object-fit:cover;display:block;}
+.card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,26,.97) 36%,transparent 62%);}
+.card-trailer{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);background:rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.3);border-radius:50%;width:44px;height:44px;display:none;align-items:center;justify-content:center;}
+.card:hover .card-trailer{display:flex;}
+.card-add{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);border-radius:8px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+.card-add.active{background:rgba(255,45,120,.6);}
+.card-info{position:absolute;bottom:0;left:0;right:0;padding:8px 9px 7px;}
+.card-title{font-family:'Bebas Neue',sans-serif;font-size:15px;color:#fff;line-height:1.1;margin-bottom:2px;}
+.card-genre{font-size:9px;color:#bbb;margin-bottom:4px;}
+.card-tags{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px;}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;}
+.tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;white-space:nowrap;}
+.plt{font-size:8px;font-weight:800;padding:2px 7px;border-radius:4px;letter-spacing:.8px;font-family:monospace;white-space:nowrap;color:#fff;}
+.stars{font-size:10px;color:#ffdd00;white-space:nowrap;}
+
+/* HYPE BARS */
+.hype-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:36px;scrollbar-width:none;}
+.hype-scroll::-webkit-scrollbar{display:none;}
+.hype-card{flex:0 0 auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 13px;min-width:125px;}
+.hype-title{font-size:10px;font-weight:700;color:var(--text);margin-bottom:5px;}
+.hype-bar-bg{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.hype-bar{height:100%;border-radius:2px;}
+.hype-pct{font-size:9px;font-weight:700;}
+
+/* CAT TILES */
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:40px;}
+.cat-tile{background:var(--bg2);border-radius:16px;overflow:hidden;border:1px solid var(--border);cursor:pointer;text-align:left;}
+.cat-tile-imgs{display:flex;height:70px;overflow:hidden;}
+.cat-tile-imgs img{flex:1;object-fit:cover;display:block;}
+.cat-tile-info{padding:10px 12px 12px;}
+.cat-tile-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+.cat-tile-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.cat-tile-name{font-size:12px;font-weight:700;}
+.cat-tile-sub{font-size:9px;color:var(--text3);}
+
+/* CROSSOVERS */
+.crossover-list{display:flex;flex-direction:column;gap:10px;margin-bottom:36px;}
+.crossover-item{background:var(--bg2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;border:1px solid var(--border);}
+.crossover-from{font-size:10px;color:var(--text3);white-space:nowrap;flex-shrink:0;}
+.crossover-title{font-weight:700;color:var(--text);font-size:12px;white-space:nowrap;flex-shrink:0;}
+.crossover-arrow{font-size:16px;flex-shrink:0;}
+.crossover-to{font-weight:700;font-size:12px;}
+.crossover-reason{font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* SPOTLIGHT */
+.spotlight{margin-bottom:36px;}
+.spotlight-grid{display:flex;gap:10px;align-items:stretch;min-height:290px;}
+.spotlight-side{display:flex;flex-direction:column;gap:10px;flex:1;}
+.spotlight-sm{border-radius:10px;overflow:hidden;background:var(--bg2);border:1px solid var(--border);position:relative;flex:1;min-height:135px;}
+.spotlight-sm img{width:100%;height:100%;object-fit:cover;display:block;}
+.spotlight-sm-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,26,.97) 40%,transparent 70%);}
+.spotlight-sm-add{position:absolute;top:5px;right:5px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.15);border-radius:6px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;}
+.spotlight-sm-info{position:absolute;bottom:0;left:0;right:0;padding:7px 8px 6px;}
+.spotlight-sm-title{font-size:10px;font-weight:700;color:#fff;margin-bottom:2px;}
+.spotlight-sm-row{display:flex;gap:3px;align-items:center;}
+.spotlight-best{flex:1.55;border-radius:14px;overflow:hidden;background:var(--bg2);position:relative;}
+.spotlight-best img{width:100%;height:100%;object-fit:cover;display:block;}
+.spotlight-best-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,26,.97) 40%,transparent 65%);}
+.spotlight-best-badge{position:absolute;top:10px;left:10px;color:#000;font-size:9px;font-weight:800;padding:3px 9px;border-radius:6px;letter-spacing:1px;}
+.spotlight-best-add{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.2);border-radius:9px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;}
+.spotlight-best-add.active{background:rgba(255,45,120,.6);}
+.spotlight-best-info{position:absolute;bottom:0;left:0;right:0;padding:14px 12px 11px;}
+.spotlight-best-title{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;line-height:1;}
+.spotlight-best-genre{font-size:10px;color:#bbb;margin:3px 0 7px;}
+.spotlight-best-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;}
+.trailer-link{font-size:10px;padding:4px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;}
+
+/* AD BANNERS */
+.ad-banner{margin:22px 0;border-radius:14px;background:var(--bg2);border:2px dashed rgba(255,45,120,.25);overflow:hidden;position:relative;}
+.ad-banner-inner{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.ad-label{font-size:8px;color:var(--text3);border:1px solid var(--border2);padding:2px 7px;border-radius:4px;letter-spacing:1px;font-weight:700;flex-shrink:0;}
+.ad-text-wrap{display:flex;align-items:center;gap:10px;}
+.ad-title{font-size:12px;font-weight:700;color:var(--text);}
+.ad-sub{font-size:10px;color:var(--text3);}
+.ad-btn{font-size:11px;font-weight:800;padding:7px 16px;border-radius:8px;border:none;cursor:pointer;flex-shrink:0;}
+.ad-tall{min-height:160px;}
+.ad-slot-box{width:100%;text-align:center;padding:20px;color:var(--text3);font-size:11px;}
+
+/* MATCH BARS */
+.match-scroll{display:flex;gap:8px;margin-bottom:32px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.match-scroll::-webkit-scrollbar{display:none;}
+.match-card{flex:0 0 auto;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 13px;min-width:128px;}
+.match-bar-bg{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.match-pct{font-size:9px;font-weight:700;}
+
+/* CAT PAGE HERO */
+.cat-hero{border-bottom:1px solid var(--border);padding:28px 16px 24px;}
+.cat-hero-inner{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.cat-hero-text{flex:1;min-width:200px;}
+.cat-label{font-size:10px;letter-spacing:3px;font-weight:700;margin-bottom:4px;}
+.cat-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,6vw,50px);line-height:1;margin-bottom:6px;}
+.cat-sub{font-size:11px;color:var(--text3);margin-bottom:14px;}
+.cat-switcher{display:flex;gap:6px;flex-wrap:wrap;}
+.cat-switch-btn{background:transparent;font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;}
+
+/* CHAT */
+.chat-box{background:var(--bg2);border-radius:18px;overflow:hidden;margin-bottom:24px;}
+.chat-header{padding:12px 16px;display:flex;align-items:center;gap:12px;}
+.chat-bot-avatar{width:52px;height:52px;flex-shrink:0;}
+.chat-bot-name{font-size:15px;font-weight:800;}
+.chat-bot-title{font-size:9px;color:var(--text3);}
+.chat-header-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.memory-chip{background:rgba(155,48,255,.13);border:1px solid rgba(155,48,255,.3);border-radius:20px;padding:3px 8px;font-size:9px;color:#9b30ff;font-weight:700;display:flex;align-items:center;gap:4px;}
+.mem-btn{background:transparent;border:1px solid rgba(155,48,255,.25);border-radius:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;}
+.online-dot{width:7px;height:7px;border-radius:50%;background:#00ff88;box-shadow:0 0 6px #00ff88;}
+.online-txt{font-size:10px;color:var(--text3);}
+.chat-msgs{height:270px;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;}
+.chat-msg{display:flex;gap:8px;align-items:flex-end;}
+.chat-msg.user{flex-direction:row-reverse;}
+.chat-msg-avatar{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;}
+.chat-bubble{max-width:78%;border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:12px;line-height:1.7;color:var(--text);background:var(--bg3);border:1px solid var(--border);}
+.chat-bubble.user{border-radius:14px 14px 4px 14px;border-color:rgba(255,45,120,.2);}
+.chat-typing{display:flex;gap:4px;padding:11px 14px;}
+.dot{width:6px;height:6px;border-radius:50%;animation:blink 1s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+.chat-suggestions{padding:6px 14px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.chat-suggestions::-webkit-scrollbar{display:none;}
+.chat-sugg{background:transparent;font-size:9px;padding:4px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.chat-tools{padding:8px 14px 0;display:flex;gap:8px;align-items:center;}
+.tool-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;transition:filter .2s;}
+.tool-btn.locked{filter:grayscale(1) opacity(.4);}
+.tool-only{font-size:9px;color:#ffdd00;display:flex;align-items:center;gap:4px;}
+.chat-input-row{padding:10px 14px;display:flex;gap:8px;border-top:1px solid var(--border);}
+.chat-input{flex:1;background:var(--input);border-radius:10px;color:var(--text);font-size:12px;padding:9px 12px;outline:none;}
+.chat-send{border:none;border-radius:10px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* MEMORY MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:900;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:24px;width:100%;max-width:380px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--text);}
+.modal-close{background:transparent;border:none;color:var(--text3);font-size:20px;}
+.mem-section{margin-bottom:16px;}
+.mem-label{font-size:11px;font-weight:700;letter-spacing:1px;margin-bottom:8px;}
+.mem-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.mem-tag{font-size:10px;padding:3px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;}
+.mem-tag-x{background:transparent;border:none;font-size:13px;cursor:pointer;line-height:1;}
+.mem-input-row{display:flex;gap:8px;}
+.mem-input{flex:1;background:var(--input);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:12px;padding:9px 12px;outline:none;}
+.mem-add-btn{border:none;border-radius:10px;width:36px;height:36px;font-size:18px;flex-shrink:0;color:#fff;}
+.mem-toggle{font-size:10px;font-weight:700;padding:4px 12px;border-radius:20px;cursor:pointer;}
+
+/* PREMIUM MODAL */
+.prem-modal{max-width:400px;}
+.prem-icon{font-size:40px;text-align:center;margin-bottom:6px;}
+.prem-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;text-align:center;background:linear-gradient(90deg,#ffdd00,#ff6b00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.prem-price{font-size:13px;color:var(--text3);text-align:center;margin-top:4px;margin-bottom:22px;}
+.prem-features{display:flex;flex-direction:column;gap:10px;margin-bottom:22px;}
+.prem-feat{display:flex;align-items:center;gap:12px;background:var(--bg3);border-radius:12px;padding:12px 14px;}
+.prem-feat-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#ffdd00,#ff6b00);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px;}
+.prem-feat-text{font-size:13px;font-weight:700;color:var(--text);}
+.prem-btns{display:flex;flex-direction:column;gap:8px;}
+.prem-btn{border:none;border-radius:12px;font-size:14px;font-weight:800;padding:14px;cursor:pointer;color:#fff;}
+.prem-cancel{background:transparent;border:none;color:var(--text3);font-size:11px;margin-top:4px;}
+
+/* AUTH MODAL */
+.auth-modal{max-width:360px;}
+.auth-title-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;background:linear-gradient(90deg,#ff2d78,#00c8ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:20px;}
+.auth-tab{flex:1;border:none;background:transparent;color:var(--text3);padding:8px;border-radius:8px;font-size:11px;font-weight:700;letter-spacing:1px;}
+.auth-tab.active{background:var(--bg2);color:var(--text);}
+.auth-input{width:100%;background:var(--input);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;padding:11px 14px;outline:none;margin-bottom:10px;display:block;}
+.auth-submit{width:100%;background:linear-gradient(135deg,#ff2d78,#9b30ff);border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:800;padding:13px;cursor:pointer;}
+.auth-or{text-align:center;margin:14px 0 10px;font-size:11px;color:var(--text3);}
+.auth-socials{display:flex;gap:8px;}
+.auth-social{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:12px;padding:9px;cursor:pointer;}
+
+/* WATCHLIST */
+.wl-panel{position:fixed;inset:0;z-index:998;display:none;}
+.wl-panel.open{display:flex;justify-content:flex-end;}
+.wl-bg{position:absolute;inset:0;background:rgba(0,0,0,.85);}
+.wl-drawer{background:var(--bg2);border-left:1px solid var(--border);width:min(330px,100vw);height:100%;overflow-y:auto;padding:18px;position:relative;z-index:1;}
+.wl-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.wl-title{font-size:12px;font-weight:700;color:var(--text);letter-spacing:2px;}
+.wl-close{background:transparent;border:none;color:var(--text3);font-size:20px;}
+.wl-empty{color:var(--text3);font-size:13px;text-align:center;margin-top:60px;line-height:2;}
+.wl-item{display:flex;gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.wl-img{width:46px;height:64px;object-fit:cover;border-radius:7px;flex-shrink:0;}
+.wl-info{flex:1;min-width:0;}
+.wl-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.wl-genre{font-size:9px;color:var(--text3);margin-bottom:4px;}
+.wl-remove{background:transparent;border:none;color:var(--text3);font-size:18px;}
+
+/* COOKIE */
+.cookie-banner{position:fixed;bottom:0;left:0;right:0;z-index:300;background:var(--bg2);border-top:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.cookie-text{flex:1;font-size:12px;color:var(--text2);min-width:200px;}
+.cookie-text a{color:#ff2d78;}
+.cookie-btns{display:flex;gap:8px;flex-shrink:0;}
+.cookie-accept{background:linear-gradient(135deg,#ff2d78,#9b30ff);border:none;border-radius:8px;color:#fff;font-size:12px;font-weight:700;padding:8px 16px;}
+.cookie-decline{background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text3);font-size:12px;padding:8px 16px;}
+
+/* POPUP AD */
+.popup-ad{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:20px;}
+.popup-ad.open{display:flex;}
+.popup-box{background:var(--bg2);border:2px solid rgba(255,45,120,.3);border-radius:20px;padding:28px;max-width:340px;width:100%;text-align:center;}
+.popup-ad-label{font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:10px;}
+
+/* HISTORY */
+.history-wrap{margin-bottom:32px;}
+.history-chips{display:flex;gap:8px;flex-wrap:wrap;}
+.history-chip{background:var(--bg2);border:1px solid var(--border);color:var(--text3);font-size:11px;padding:4px 12px;border-radius:20px;cursor:pointer;}
+
+/* PRO BADGE */
+.pro-badge{background:rgba(255,221,0,.13);border:1px solid rgba(255,221,0,.35);border-radius:20px;padding:5px 10px;display:flex;align-items:center;gap:4px;}
+.pro-badge span{font-size:10px;color:#ffdd00;font-weight:700;}
+
+/* EXTERNAL AD SLOTS */
+.ext-ad-slot{background:var(--bg2);border:2px dashed var(--border2);border-radius:14px;margin:22px 0;overflow:hidden;}
+.ext-ad-slot iframe,.ext-ad-slot ins{display:block;width:100%;}
+
+@media(max-width:640px){
+  .nav-tabs{display:none;}
+  .mob-btn{display:flex;}
+  .user-lbl{display:none;}
+  .spotlight-grid{flex-direction:column;}
+  .spotlight-side{flex-direction:row;}
+  .spotlight-best{min-height:250px;}
+  .cat-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(min-width:641px){
+  .mob-menu{display:none!important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     COOKIE BANNER
+════════════════════════════════════════════════ -->
+<div class="cookie-banner" id="cookieBanner">
+  <div class="cookie-text">
+    🍪 Wir verwenden Cookies für eine bessere Nutzererfahrung, Analysen und personalisierte Inhalte. Durch die Nutzung stimmst du unserer <a href="#">Datenschutzerklärung</a> zu.
+  </div>
+  <div class="cookie-btns">
+    <button class="cookie-accept" onclick="acceptCookies()">Alle akzeptieren</button>
+    <button class="cookie-decline" onclick="declineCookies()">Ablehnen</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     NAV
+════════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="logo-btn" onclick="showPage('home')">
+      <div id="navMascot" style="width:38px;height:38px;flex-shrink:0;"></div>
+      <span class="logo-text">SCREENBUDDY</span>
+    </button>
+
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab" style="--tab-color:#ff2d78" onclick="showPage('filme')" data-page="filme">
+        🎬 Filme
+      </button>
+      <button class="nav-tab" style="--tab-color:#00c8ff" onclick="showPage('serien')" data-page="serien">
+        📺 Serien
+      </button>
+      <button class="nav-tab" style="--tab-color:#ff6b00" onclick="showPage('anime')" data-page="anime">
+        ⭐ Anime
+      </button>
+      <button class="nav-tab" style="--tab-color:#9b30ff" onclick="showPage('manga')" data-page="manga">
+        📖 Manga
+      </button>
+      <button class="nav-tab" style="--tab-color:#ffdd00" onclick="showPage('comics')" data-page="comics">
+        ⚡ Comics
+      </button>
+      <button class="nav-tab" style="--tab-color:#00e5c4" onclick="showPage('cartoons')" data-page="cartoons">
+        🎨 Cartoons
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <!-- Language -->
+      <button class="nav-btn" onclick="toggleLang()" title="Sprache">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </button>
+      <!-- Dark/Light -->
+      <button class="nav-btn" onclick="toggleDark()" id="darkBtn" title="Theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffdd00" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <!-- Premium -->
+      <button class="premium-btn" onclick="openPremium()" id="premiumNavBtn">
+        👑 <span class="user-lbl">Premium</span>
+      </button>
+      <div class="pro-badge" id="proBadge" style="display:none;">
+        👑 <span>PRO</span>
+      </div>
+      <!-- Watchlist -->
+      <button class="nav-btn" onclick="openWL()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff2d78" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="badge-count" id="wlCount" style="display:none;">0</span>
+      </button>
+      <!-- User -->
+      <button class="nav-btn-text" onclick="openAuth()" id="userBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="user-lbl" id="userLabel">Anmelden</span>
+      </button>
+      <!-- Mobile hamburger -->
+      <button class="nav-btn mob-btn" onclick="toggleMobileMenu()" id="hamburger">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="mob-menu" id="mobMenu">
+    <div class="mob-tags">
+      <button class="mob-tag" onclick="showPage('home');closeMob()">🏠 Home</button>
+      <button class="mob-tag" onclick="showPage('filme');closeMob()" data-mob="filme">🎬 Filme</button>
+      <button class="mob-tag" onclick="showPage('serien');closeMob()" data-mob="serien">📺 Serien</button>
+      <button class="mob-tag" onclick="showPage('anime');closeMob()" data-mob="anime">⭐ Anime</button>
+      <button class="mob-tag" onclick="showPage('manga');closeMob()" data-mob="manga">📖 Manga</button>
+      <button class="mob-tag" onclick="showPage('comics');closeMob()" data-mob="comics">⚡ Comics</button>
+      <button class="mob-tag" onclick="showPage('cartoons');closeMob()" data-mob="cartoons">🎨 Cartoons</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     HOME PAGE
+════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-glow1"></div>
+    <div class="hero-glow2"></div>
+
+    <!-- MASCOT -->
+    <div id="heroMascot" style="margin-bottom:4px;"></div>
+
+    <!-- Color picker -->
+    <div class="color-dots" id="colorDots"></div>
+
+    <div class="hero-title">SCREENBUDDY</div>
+    <div class="hero-sub" id="heroSub">DEIN OTAKU × CINEMA × COMICS KI</div>
+
+    <!-- Welcome chip -->
+    <div class="welcome-chip" id="welcomeChip" style="display:none;">
+      ✨ <span id="welcomeText"></span>
+    </div>
+
+    <!-- Search -->
+    <div class="search-wrap">
+      <div class="search-box">
+        <div class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <input class="search-input" id="homeSearch" placeholder="Sag mir was du liebst…" onkeydown="if(event.key==='Enter')doHomeSearch()"/>
+        <button class="search-go" onclick="doHomeSearch()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="none"/></svg>
+        </button>
+      </div>
+      <div class="ai-reply" id="homeReply" style="display:none;">
+        <div class="ai-avatar">🎬</div>
+        <div style="flex:1;">
+          <div id="homeReplyText" style="font-size:13px;color:var(--text);line-height:1.7;"></div>
+          <button id="homeSugCatBtn" onclick="goSugCat()" style="display:none;margin-top:10px;font-size:11px;font-weight:700;padding:5px 14px;border-radius:8px;border:none;cursor:pointer;"></button>
+        </div>
+      </div>
+      <div class="chips" id="homeChips"></div>
+    </div>
+  </div>
+
+  <div class="section-wrap" style="padding-bottom:80px;">
+
+    <!-- External Ad Slot 1 (Leaderboard) -->
+    <div class="ext-ad-slot" id="extAd1">
+      <div class="ad-banner-inner" style="padding:14px 18px;">
+        <div class="ad-text-wrap">
+          <span class="ad-label">WERBUNG</span>
+          <div>
+            <div class="ad-title">📣 Leaderboard 728×90 — Dein Banner hier</div>
+            <div class="ad-sub">Google AdSense · ads@screenbuddy.app</div>
+          </div>
+        </div>
+        <button class="ad-btn" style="background:#ff2d78;color:#fff;">Buchen</button>
+      </div>
+      <!-- PASTE YOUR AD CODE HERE: <ins class="adsbygoogle" ...></ins> -->
+    </div>
+
+    <!-- Categories -->
+    <div class="section-label">KATEGORIEN ENTDECKEN</div>
+    <div class="cat-grid" id="homeCatGrid"></div>
+
+    <!-- Trending -->
+    <div class="section-header">
+      <span style="color:#ff2d78;">🔥 TRENDING</span>
+    </div>
+    <div class="cards-scroll" id="trendingCards"></div>
+    <div class="hype-scroll" id="trendingHype"></div>
+
+    <!-- Premium Ad Banner -->
+    <div class="ad-banner" style="border-color:rgba(255,221,0,.3);">
+      <div class="ad-banner-inner">
+        <div class="ad-text-wrap">
+          <span class="ad-label">PREMIUM</span>
+          <div>
+            <div class="ad-title">👑 ScreenBuddy Premium</div>
+            <div class="ad-sub">Keine Werbung · Vision-Suche · Sprachmemo · 3,99€/Mo</div>
+          </div>
+        </div>
+        <button class="ad-btn" style="background:linear-gradient(135deg,#ffdd00,#ff6b00);color:#000;" onclick="openPremium()">Freischalten</button>
+      </div>
+    </div>
+
+    <!-- External Ad Slot 2 (Rectangle) -->
+    <div class="ext-ad-slot" id="extAd2" style="min-height:160px;">
+      <div class="ad-slot-box">
+        <div style="font-size:24px;margin-bottom:8px;">📣</div>
+        <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Rectangle 300×250 — Werbeplatz</div>
+        <div style="font-size:11px;">Google AdSense · ads@screenbuddy.app</div>
+      </div>
+      <!-- PASTE YOUR AD CODE HERE -->
+    </div>
+
+    <!-- Top Rated -->
+    <div class="section-header">
+      <span style="color:#ffdd00;">⭐ TOP BEWERTET</span>
+    </div>
+    <div class="cards-scroll" id="topRatedCards"></div>
+
+    <!-- Crossovers -->
+    <div class="section-header">
+      <span style="color:#00e5c4;">🔗 CROSSOVER PICKS</span>
+    </div>
+    <div class="crossover-list" id="crossovers"></div>
+
+    <!-- Search History -->
+    <div class="history-wrap" id="historyWrap" style="display:none;">
+      <div class="section-label">🕐 ZULETZT GESUCHT</div>
+      <div class="history-chips" id="historyChips"></div>
+    </div>
+
+    <!-- External Ad Slot 3 (Footer) -->
+    <div class="ext-ad-slot" id="extAd3">
+      <div class="ad-banner-inner" style="padding:14px 18px;">
+        <div class="ad-text-wrap">
+          <span class="ad-label">WERBUNG</span>
+          <div>
+            <div class="ad-title">📣 Footer Banner 728×90</div>
+            <div class="ad-sub">Dein Werbe-Code hier · ads@screenbuddy.app</div>
+          </div>
+        </div>
+        <button class="ad-btn" style="background:#9b30ff;color:#fff;">Buchen</button>
+      </div>
+      <!-- PASTE YOUR AD CODE HERE -->
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     CATEGORY PAGES (generated by JS)
+════════════════════════════════════════════════ -->
+<div class="page" id="page-filme"></div>
+<div class="page" id="page-serien"></div>
+<div class="page" id="page-anime"></div>
+<div class="page" id="page-manga"></div>
+<div class="page" id="page-comics"></div>
+<div class="page" id="page-cartoons"></div>
+
+<!-- ═══════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════ -->
+<!-- Memory -->
+<div class="modal-overlay" id="memoryModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">🧠 DEIN GESCHMACK</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="mem-toggle" id="memToggleBtn" onclick="toggleMemory()">Memory AN</button>
+        <button class="modal-close" onclick="closeModal('memoryModal')">×</button>
+      </div>
+    </div>
+    <div class="mem-section">
+      <div class="mem-label" style="color:#9b30ff;">✓ MAG ICH</div>
+      <div class="mem-tags" id="likeTags"></div>
+      <div class="mem-input-row">
+        <input class="mem-input" id="likeInput" placeholder="z.B. Action, Mystery…" onkeydown="if(event.key==='Enter')addMemTag('like')"/>
+        <button class="mem-add-btn" style="background:#9b30ff;" onclick="addMemTag('like')">+</button>
+      </div>
+    </div>
+    <div class="mem-section">
+      <div class="mem-label" style="color:#ff2d78;">✗ MAG ICH NICHT</div>
+      <div class="mem-tags" id="dislikeTags"></div>
+      <div class="mem-input-row">
+        <input class="mem-input" id="dislikeInput" placeholder="z.B. Horror, Gore…" onkeydown="if(event.key==='Enter')addMemTag('dislike')"/>
+        <button class="mem-add-btn" style="background:#ff2d78;" onclick="addMemTag('dislike')">+</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Premium -->
+<div class="modal-overlay" id="premiumModal">
+  <div class="modal-box prem-modal">
+    <div class="prem-icon">👑</div>
+    <div class="prem-title">SCREENBUDDY PREMIUM</div>
+    <div class="prem-price">3,99€ / Monat</div>
+    <div class="prem-features">
+      <div class="prem-feat"><div class="prem-feat-icon">🚫</div><div class="prem-feat-text">Keine Werbung</div></div>
+      <div class="prem-feat"><div class="prem-feat-icon">🎤</div><div class="prem-feat-text">Sprachmemo</div></div>
+      <div class="prem-feat"><div class="prem-feat-icon">📷</div><div class="prem-feat-text">Bild-Suche (Claude Vision)</div></div>
+      <div class="prem-feat"><div class="prem-feat-icon">🎬</div><div class="prem-feat-text">Video-Erkennung</div></div>
+    </div>
+    <div class="prem-btns">
+      <button class="prem-btn" style="background:linear-gradient(135deg,#ffdd00,#ff6b00);color:#000;" onclick="doPremium()">💳 Kreditkarte — 3,99€/Mo</button>
+      <button class="prem-btn" style="background:#003087;" onclick="doPremium()">🅿 PayPal — 3,99€/Mo</button>
+      <button class="prem-btn" style="background:#000;border:1px solid #333;" onclick="doPremium()">🍎 Apple Pay — 3,99€/Mo</button>
+      <button class="prem-cancel" onclick="closeModal('premiumModal')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auth -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-box auth-modal">
+    <div class="modal-header">
+      <div class="auth-title-logo">SCREENBUDDY</div>
+      <button class="modal-close" onclick="closeModal('authModal')">×</button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="authTabLogin" onclick="switchAuthTab('login')">ANMELDEN</button>
+      <button class="auth-tab" id="authTabReg" onclick="switchAuthTab('register')">REGISTRIEREN</button>
+    </div>
+    <div id="authNameWrap" style="display:none;"><input class="auth-input" id="authName" placeholder="Name"/></div>
+    <input class="auth-input" id="authEmail" placeholder="E-Mail"/>
+    <input class="auth-input" type="password" id="authPw" placeholder="Passwort" style="margin-bottom:18px;"/>
+    <button class="auth-submit" id="authSubmit" onclick="doAuth()">ANMELDEN</button>
+    <div class="auth-or">— oder —</div>
+    <div class="auth-socials">
+      <button class="auth-social" onclick="doSocialAuth('Google')">🌐 Google</button>
+      <button class="auth-social" onclick="doSocialAuth('Apple')">🍎 Apple</button>
+    </div>
+  </div>
+</div>
+
+<!-- Watchlist -->
+<div class="wl-panel" id="wlPanel">
+  <div class="wl-bg" onclick="closeWL()"></div>
+  <div class="wl-drawer">
+    <div class="wl-header">
+      <span class="wl-title" id="wlTitle">WATCHLIST · 0</span>
+      <button class="wl-close" onclick="closeWL()">×</button>
+    </div>
+    <div id="wlContent"></div>
+  </div>
+</div>
+
+<!-- Popup Ad -->
+<div class="popup-ad" id="popupAd">
+  <div class="popup-box">
+    <div class="popup-ad-label">WERBUNG</div>
+    <div style="font-size:36px;margin-bottom:10px;">🍿</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:#ff2d78;letter-spacing:2px;margin-bottom:8px;">SCREENBUDDY PREMIUM</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px;">Keine Werbung, Vision-Suche, Sprachmemo — nur <strong style="color:var(--text);">3,99€/Monat</strong></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button style="background:linear-gradient(135deg,#ff2d78,#9b30ff);border:none;border-radius:12px;color:#fff;font-size:13px;font-weight:800;padding:12px;cursor:pointer;" onclick="doPremium();document.getElementById('popupAd').classList.remove('open')">Premium freischalten</button>
+      <button style="background:transparent;border:none;color:var(--text3);font-size:11px;cursor:pointer;" onclick="document.getElementById('popupAd').classList.remove('open')">Später</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN SCRIPT
+════════════════════════════════════════════════ -->
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const state = {
+  dark: true,
+  lang: 'de',
+  mascotIdx: 0,
+  user: null,
+  isPremium: false,
+  watchlist: [],
+  history: [],
+  memory: { enabled: false, likes: [], dislikes: [] },
+  currentPage: 'home',
+  sugCatId: null,
+  authMode: 'login',
+  chatMsgs: {},     // per cat
+};
+
+// ─── MASCOT COLORS ────────────────────────────────────────────────────────────
+const MASCOT_COLORS = [
+  '#ff6eb4','#9b1c4a','#7b3cff','#00b4d8','#43aa8b','#ff6b00'
+];
+
+// ─── CATEGORIES ───────────────────────────────────────────────────────────────
+const CATS = [
+  { id:'filme',    de:'Filme',    en:'Films',    clr:'#ff2d78', acc:'#ff6fa8', bot:'Zhan',  tDe:'Deine Filmexpertin',    tEn:'Your Film Expert',   emoji:'🎬' },
+  { id:'serien',   de:'Serien',   en:'Series',   clr:'#00c8ff', acc:'#60dfff', bot:'Zara',  tDe:'Dein Serien-Guide',     tEn:'Your Series Guide',  emoji:'📺' },
+  { id:'anime',    de:'Anime',    en:'Anime',    clr:'#ff6b00', acc:'#ffaa55', bot:'Hoshi', tDe:'Dein Otaku-Oracle',     tEn:'Your Otaku Oracle',  emoji:'⭐' },
+  { id:'manga',    de:'Manga',    en:'Manga',    clr:'#9b30ff', acc:'#c080ff', bot:'Kira',  tDe:'Deine Manga-Meisterin', tEn:'Your Manga Master',  emoji:'📖' },
+  { id:'comics',   de:'Comics',   en:'Comics',   clr:'#ffdd00', acc:'#ffe944', bot:'Flash', tDe:'Dein Comic-Profi',      tEn:'Your Comic Expert',  emoji:'⚡' },
+  { id:'cartoons', de:'Cartoons', en:'Cartoons', clr:'#00e5c4', acc:'#50ffdf', bot:'Lumi',  tDe:'Deine Cartoon-Fee',     tEn:'Your Cartoon Fairy', emoji:'🎨' },
+];
+
+// ─── CONTENT DATA ─────────────────────────────────────────────────────────────
+const TAG_C = {'Mindfuck':'#ff2d78','Traurig':'#00c8ff','Action-Pur':'#ff6b00','Romance':'#ff4fa3','Thriller':'#9b30ff','Philosophisch':'#00e5c4','Gänsehaut':'#c0ff00','Dark':'#aaa','Komödie':'#ffdd00','Supernatural':'#b060ff'};
+const PLT_C = {'Netflix':'#e50914','Prime':'#00a8e1','Crunchyroll':'#ff5500','Disney+':'#113ccf','Apple TV+':'#666','HBO':'#8800cc','MangaPlus':'#cc0000','Viz':'#e87000','Image Comics':'#e8a000','Marvel Unlimited':'#ed1d24','DC+':'#0074e8'};
+
+const CONTENT = {
+  filme:[
+    {title:'Oppenheimer',genre:'Drama/Biopic',plt:'Prime',r:4.9,tags:['Gänsehaut','Philosophisch'],yr:2023,yt:'uYPbbksJxIg',img:'https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=400&q=80'},
+    {title:'Dune: Part Two',genre:'Sci-Fi/Epic',plt:'Prime',r:4.7,tags:['Action-Pur','Philosophisch'],yr:2024,yt:'Way9Dexny3w',img:'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=400&q=80'},
+    {title:'Everything Everywhere',genre:'Sci-Fi/Komödie',plt:'Disney+',r:4.8,tags:['Mindfuck','Action-Pur'],yr:2022,yt:'wxN1T1uxQ2g',img:'https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=400&q=80'},
+    {title:'Past Lives',genre:'Drama/Romance',plt:'Prime',r:4.6,tags:['Traurig','Romance'],yr:2023,yt:'5WBnSMoFpFM',img:'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=400&q=80'},
+    {title:'Poor Things',genre:'Fantasy/Drama',plt:'Disney+',r:4.5,tags:['Mindfuck','Dark'],yr:2023,yt:'RlbR5N6veqw',img:'https://images.unsplash.com/photo-1485846234645-a62644f84728?w=400&q=80'},
+  ],
+  serien:[
+    {title:'Adolescence',genre:'Crime/Drama',plt:'Netflix',r:4.9,tags:['Dark','Gänsehaut'],yr:2025,yt:'Ik0mFpEBYv0',img:'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=400&q=80'},
+    {title:'Severance S2',genre:'Sci-Fi/Thriller',plt:'Apple TV+',r:4.8,tags:['Mindfuck','Dark'],yr:2025,yt:'xEQP4VVuyrY',img:'https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&q=80'},
+    {title:'The Last of Us S2',genre:'Drama/Horror',plt:'HBO',r:4.7,tags:['Traurig','Gänsehaut'],yr:2025,yt:'iqbCxBXm_-k',img:'https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=400&q=80'},
+    {title:'The Residence',genre:'Comedy/Crime',plt:'Netflix',r:4.5,tags:['Komödie','Thriller'],yr:2025,yt:'HG_tknVxOfc',img:'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&q=80'},
+    {title:'White Lotus S3',genre:'Drama/Mystery',plt:'HBO',r:4.6,tags:['Dark','Thriller'],yr:2025,yt:'r7M_H2OiEGg',img:'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=80'},
+  ],
+  anime:[
+    {title:'Sakamoto Days',genre:'Action/Komödie',plt:'Netflix',r:4.8,tags:['Action-Pur','Komödie'],yr:2025,yt:'Fj3lCM0KFXI',img:'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=400&q=80'},
+    {title:'Dungeon Meshi',genre:'Fantasy/Komödie',plt:'Netflix',r:4.9,tags:['Komödie','Supernatural'],yr:2024,yt:'9naJB7D7LPo',img:'https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&q=80'},
+    {title:'Solo Leveling S2',genre:'Action/Fantasy',plt:'Crunchyroll',r:4.7,tags:['Action-Pur','Supernatural'],yr:2025,yt:'IlgyoZlS3Qs',img:'https://images.unsplash.com/photo-1533628635777-112b2239b1c7?w=400&q=80'},
+    {title:'Blue Box',genre:'Romance/Sport',plt:'Crunchyroll',r:4.4,tags:['Romance','Traurig'],yr:2024,yt:'oqEMBtSn0TI',img:'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=400&q=80'},
+    {title:'Frieren',genre:'Fantasy/Drama',plt:'Crunchyroll',r:5.0,tags:['Traurig','Philosophisch'],yr:2024,yt:'YFCgBGNTF4Y',img:'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=400&q=80'},
+  ],
+  manga:[
+    {title:'Chainsaw Man',genre:'Action/Horror',plt:'MangaPlus',r:4.9,tags:['Dark','Mindfuck'],yr:'Now',yt:'dXlFSif3vYE',img:'https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=400&q=80'},
+    {title:'Berserk',genre:'Dark Fantasy',plt:'Viz',r:5.0,tags:['Dark','Philosophisch'],yr:'Now',yt:'Wqwm7sHLfpg',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80'},
+    {title:'Oshi no Ko',genre:'Drama/Mystery',plt:'MangaPlus',r:4.7,tags:['Mindfuck','Traurig'],yr:'Now',yt:'Oc6HRQHiAi0',img:'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=400&q=80'},
+    {title:'Jujutsu Kaisen',genre:'Action/Supernat.',plt:'MangaPlus',r:4.6,tags:['Action-Pur','Dark'],yr:'End',yt:'PKmnLmM8MkI',img:'https://images.unsplash.com/photo-1555680202-c86f0e12f086?w=400&q=80'},
+    {title:'Kaiju No. 8',genre:'Action/Sci-Fi',plt:'MangaPlus',r:4.5,tags:['Action-Pur','Supernatural'],yr:'Now',yt:'oUh3gT_KPzg',img:'https://images.unsplash.com/photo-1464802686167-b939a6910659?w=400&q=80'},
+  ],
+  comics:[
+    {title:'Ultimate Spider-Man',genre:'Superhero/Action',plt:'Marvel Unlimited',r:4.9,tags:['Action-Pur','Komödie'],yr:2024,yt:'JfVOs4VSpmA',img:'https://images.unsplash.com/photo-1635805737707-575885ab0820?w=400&q=80'},
+    {title:'Gotham by Gaslight',genre:'Noir/Thriller',plt:'DC+',r:4.7,tags:['Dark','Thriller'],yr:'Classic',yt:'DkaSo50_Yas',img:'https://images.unsplash.com/photo-1531259683007-016a7b628fc3?w=400&q=80'},
+    {title:'Saga',genre:'Sci-Fi/Drama',plt:'Image Comics',r:4.9,tags:['Philosophisch','Traurig'],yr:'Now',yt:'jH2JC3EPfqg',img:'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=400&q=80'},
+    {title:'Invincible',genre:'Superhero/Drama',plt:'Image Comics',r:4.8,tags:['Action-Pur','Gänsehaut'],yr:'End',yt:'m9oJiMYO4Ks',img:'https://images.unsplash.com/photo-1464802686167-b939a6910659?w=400&q=80'},
+    {title:'East of West',genre:'Western/Sci-Fi',plt:'Image Comics',r:4.6,tags:['Dark','Philosophisch'],yr:'End',yt:'placeholder',img:'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80'},
+  ],
+  cartoons:[
+    {title:'Arcane S2',genre:'Action/Drama',plt:'Netflix',r:4.9,tags:['Dark','Gänsehaut'],yr:2024,yt:'gHGNGMfXSMI',img:'https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?w=400&q=80'},
+    {title:'Hazbin Hotel S2',genre:'Musical/Comedy',plt:'Prime',r:4.6,tags:['Komödie','Dark'],yr:2025,yt:'yFgCDRDFGLo',img:'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=400&q=80'},
+    {title:'The Owl House',genre:'Fantasy/Advent.',plt:'Disney+',r:4.8,tags:['Supernatural','Romance'],yr:'End',yt:'NPzL-F6uBNQ',img:'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=400&q=80'},
+    {title:'Rick & Morty S7',genre:'Sci-Fi/Comedy',plt:'Netflix',r:4.5,tags:['Mindfuck','Komödie'],yr:2023,yt:'snDHijF-468',img:'https://images.unsplash.com/photo-1506318137071-a8e063b4bec0?w=400&q=80'},
+    {title:"X-Men '97",genre:'Superhero/Action',plt:'Disney+',r:4.9,tags:['Action-Pur','Gänsehaut'],yr:2024,yt:'8V_B2k0CXL8',img:'https://images.unsplash.com/photo-1535016120720-40c646be5580?w=400&q=80'},
+  ],
+};
+
+// ─── MASCOT SVG ───────────────────────────────────────────────────────────────
+// Based on the photo: round pink plush with big pink-white spiral eyes, tiny ears, stubby arms
+function mascotSVG(color, size) {
+  const c = color;
+  const light = '#ffd6ec';
+  const s = size;
+  // Spiral eye path (like the photo - pink/white candy spiral)
+  return `<svg width="${s}" height="${s*1.1}" viewBox="0 0 200 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ears (tiny, round like photo) -->
+  <circle cx="52" cy="58" r="22" fill="${c}"/>
+  <circle cx="148" cy="58" r="22" fill="${c}"/>
+  <circle cx="52" cy="60" r="13" fill="${light}" opacity=".6"/>
+  <circle cx="148" cy="60" r="13" fill="${light}" opacity=".6"/>
+  <!-- Main body (very round) -->
+  <ellipse cx="100" cy="128" rx="90" ry="85" fill="${c}"/>
+  <!-- Belly glow -->
+  <ellipse cx="100" cy="140" rx="58" ry="50" fill="white" opacity=".12"/>
+  <!-- LEFT EYE: large, spiral like photo -->
+  <!-- Eye white -->
+  <ellipse cx="68" cy="112" rx="28" ry="30" fill="white"/>
+  <ellipse cx="68" cy="112" rx="28" ry="30" stroke="#e8a0b0" stroke-width="2" fill="none"/>
+  <!-- Pink spiral rings (like the photo's candy swirl) -->
+  <path d="M68,112 m-22,0 a22,22 0 1,1 44,0 a22,22 0 1,1 -44,0" stroke="#d4547a" stroke-width="6" fill="none" stroke-dasharray="35 35"/>
+  <path d="M68,112 m-15,0 a15,15 0 1,1 30,0 a15,15 0 1,1 -30,0" stroke="#d4547a" stroke-width="5" fill="none" stroke-dasharray="25 25"/>
+  <path d="M68,112 m-9,0 a9,9 0 1,1 18,0 a9,9 0 1,1 -18,0" stroke="#d4547a" stroke-width="4" fill="none" stroke-dasharray="15 15"/>
+  <circle cx="68" cy="112" r="4" fill="#d4547a"/>
+  <!-- Shine on left eye -->
+  <ellipse cx="56" cy="100" rx="7" ry="8" fill="white" opacity=".85"/>
+  <!-- RIGHT EYE: same spiral -->
+  <ellipse cx="132" cy="112" rx="28" ry="30" fill="white"/>
+  <ellipse cx="132" cy="112" rx="28" ry="30" stroke="#e8a0b0" stroke-width="2" fill="none"/>
+  <path d="M132,112 m-22,0 a22,22 0 1,1 44,0 a22,22 0 1,1 -44,0" stroke="#d4547a" stroke-width="6" fill="none" stroke-dasharray="35 35"/>
+  <path d="M132,112 m-15,0 a15,15 0 1,1 30,0 a15,15 0 1,1 -30,0" stroke="#d4547a" stroke-width="5" fill="none" stroke-dasharray="25 25"/>
+  <path d="M132,112 m-9,0 a9,9 0 1,1 18,0 a9,9 0 1,1 -18,0" stroke="#d4547a" stroke-width="4" fill="none" stroke-dasharray="15 15"/>
+  <circle cx="132" cy="112" r="4" fill="#d4547a"/>
+  <ellipse cx="120" cy="100" rx="7" ry="8" fill="white" opacity=".85"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="140" rx="4" ry="3" fill="#d4547a" opacity=".5"/>
+  <!-- Mouth (small stitched dots like the plush) -->
+  <ellipse cx="88" cy="150" rx="4" ry="4.5" fill="#c04060" opacity=".4"/>
+  <ellipse cx="100" cy="154" rx="4" ry="4.5" fill="#c04060" opacity=".4"/>
+  <ellipse cx="112" cy="150" rx="4" ry="4.5" fill="#c04060" opacity=".4"/>
+  <!-- Cheek blush -->
+  <ellipse cx="52" cy="136" rx="16" ry="9" fill="#ff6090" opacity=".2"/>
+  <ellipse cx="148" cy="136" rx="16" ry="9" fill="#ff6090" opacity=".2"/>
+  <!-- Left stubby arm -->
+  <ellipse cx="15" cy="162" rx="20" ry="13" fill="${c}" transform="rotate(-18,15,162)"/>
+  <ellipse cx="10" cy="174" rx="13" ry="9" fill="${c}"/>
+  <circle cx="4" cy="180" r="9" fill="${c}"/>
+  <circle cx="16" cy="178" r="9" fill="${c}"/>
+  <circle cx="10" cy="188" r="9" fill="${c}"/>
+  <!-- Right stubby arm -->
+  <ellipse cx="185" cy="162" rx="20" ry="13" fill="${c}" transform="rotate(18,185,162)"/>
+  <ellipse cx="190" cy="174" rx="13" ry="9" fill="${c}"/>
+  <circle cx="184" cy="180" r="9" fill="${c}"/>
+  <circle cx="196" cy="178" r="9" fill="${c}"/>
+  <circle cx="190" cy="188" r="9" fill="${c}"/>
+  <!-- Feet (round, like photo) -->
+  <ellipse cx="72" cy="208" rx="30" ry="14" fill="${c}"/>
+  <ellipse cx="128" cy="208" rx="30" ry="14" fill="${c}"/>
+  <circle cx="58" cy="204" r="7" fill="${c}"/>
+  <circle cx="72" cy="202" r="8" fill="${c}"/>
+  <circle cx="86" cy="204" r="7" fill="${c}"/>
+  <circle cx="114" cy="204" r="7" fill="${c}"/>
+  <circle cx="128" cy="202" r="8" fill="${c}"/>
+  <circle cx="142" cy="204" r="7" fill="${c}"/>
+  <!-- Fur texture dots -->
+  <circle cx="86" cy="100" r="3" fill="white" opacity=".08"/>
+  <circle cx="116" cy="97" r="2.5" fill="white" opacity=".08"/>
+  </svg>`;
+}
+
+// ─── RENDER MASCOT ────────────────────────────────────────────────────────────
+let mascotTimer = null;
+function renderMascots() {
+  const color = MASCOT_COLORS[state.mascotIdx];
+  const heroEl = document.getElementById('heroMascot');
+  const navEl  = document.getElementById('navMascot');
+  if (heroEl) heroEl.innerHTML = `<div class="mascot-wrap" id="mascotAnim" style="filter:drop-shadow(0 18px 44px ${color}70);">${mascotSVG(color, 178)}</div>`;
+  if (navEl)  navEl.innerHTML  = `<div style="filter:drop-shadow(0 4px 12px ${color}66);">${mascotSVG(color, 38)}</div>`;
+  // wobble
+  clearInterval(mascotTimer);
+  mascotTimer = setInterval(() => {
+    const el = document.getElementById('mascotAnim');
+    if (el) { el.classList.toggle('up'); }
+  }, 2100);
+}
+
+function renderColorDots() {
+  const el = document.getElementById('colorDots');
+  if (!el) return;
+  el.innerHTML = MASCOT_COLORS.map((c,i) =>
+    `<button class="color-dot${state.mascotIdx===i?' active':''}" style="background:${c};" onclick="setMascotColor(${i})"></button>`
+  ).join('');
+}
+function setMascotColor(i) {
+  state.mascotIdx = i;
+  renderMascots();
+  renderColorDots();
+  // update cat page mascots
+  CATS.forEach(cat => {
+    const el = document.getElementById(`catMascot-${cat.id}`);
+    if (el) el.innerHTML = mascotSVG(cat.clr, 90);
+  });
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+function tagBadge(tag) {
+  const c = TAG_C[tag] || '#666';
+  return `<span class="tag" style="background:${c}1a;border:1px solid ${c}44;color:${c};">${tag}</span>`;
+}
+function pltBadge(p) {
+  const c = PLT_C[p] || '#333';
+  return `<span class="plt" style="background:${c};">${p}</span>`;
+}
+function stars(r) {
+  return `<span class="stars">${'★'.repeat(Math.floor(r))}${'☆'.repeat(5-Math.floor(r))}<span style="color:#666;margin-left:3px;font-size:9px;">${r}</span></span>`;
+}
+function inWL(item) {
+  return state.watchlist.some(i => i.title === item.title);
+}
+function toggleWL(title) {
+  const all = Object.values(CONTENT).flat();
+  const item = all.find(i => i.title === title);
+  if (!item) return;
+  if (inWL(item)) {
+    state.watchlist = state.watchlist.filter(i => i.title !== title);
+  } else {
+    state.watchlist.push(item);
+  }
+  updateWLBadge();
+  // refresh add buttons
+  document.querySelectorAll(`[data-wl="${title}"]`).forEach(btn => {
+    btn.classList.toggle('active', inWL(item));
+    btn.innerHTML = inWL(item)
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+  });
+  renderWL();
+}
+function updateWLBadge() {
+  const badge = document.getElementById('wlCount');
+  if (state.watchlist.length > 0) {
+    badge.style.display = 'flex';
+    badge.textContent = state.watchlist.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ─── CARD HTML ────────────────────────────────────────────────────────────────
+function cardHTML(item, clr) {
+  const wl = inWL(item);
+  const addBtn = wl
+    ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="#fff" stroke="#fff" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`
+    : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+  return `
+  <div class="card" style="box-shadow:0 4px 16px rgba(0,0,0,.3);" onmouseenter="this.style.boxShadow='0 24px 60px ${clr}40,0 4px 20px rgba(0,0,0,.5)';this.style.borderColor='${clr}55';" onmouseleave="this.style.boxShadow='0 4px 16px rgba(0,0,0,.3)';this.style.borderColor='';">
+    <img src="${item.img}" alt="${item.title}" loading="lazy"/>
+    <div class="card-overlay"></div>
+    <a href="https://www.youtube.com/watch?v=${item.yt}" target="_blank" class="card-trailer">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    </a>
+    <button class="card-add ${wl?'active':''}" data-wl="${item.title}" onclick="toggleWL('${item.title}')" style="cursor:pointer;">${addBtn}</button>
+    <div class="card-info">
+      <div class="card-title">${item.title}</div>
+      <div class="card-genre">${item.genre} · ${item.yr}</div>
+      <div class="card-tags">${item.tags.slice(0,2).map(tagBadge).join('')}</div>
+      <div class="card-bottom">${pltBadge(item.plt)}${stars(item.r)}</div>
+    </div>
+  </div>`;
+}
+
+// ─── SPOTLIGHT HTML ───────────────────────────────────────────────────────────
+function spotlightHTML(items, clr, t) {
+  const sorted = [...items].sort((a,b) => b.r - a.r);
+  const best = sorted[0];
+  const sides = sorted.slice(1,5);
+  const smCard = (item) => {
+    const wl = inWL(item);
+    return `<div class="spotlight-sm">
+      <img src="${item.img}" alt="${item.title}" loading="lazy"/>
+      <div class="spotlight-sm-overlay"></div>
+      <button class="spotlight-sm-add ${wl?'active':''}" data-wl="${item.title}" onclick="toggleWL('${item.title}')">${wl?'♥':'+'}</button>
+      <div class="spotlight-sm-info">
+        <div class="spotlight-sm-title">${item.title}</div>
+        <div class="spotlight-sm-row">${pltBadge(item.plt)}${stars(item.r)}</div>
+      </div>
+    </div>`;
+  };
+  const bestWL = inWL(best);
+  return `
+  <div class="spotlight">
+    <div class="section-label">EMPFEHLUNGEN FÜR DICH</div>
+    <div class="spotlight-grid">
+      <div class="spotlight-side">${sides.slice(0,2).map(smCard).join('')}</div>
+      <div class="spotlight-best" style="border:2px solid ${clr}55;box-shadow:0 0 40px ${clr}28;">
+        <img src="${best.img}" alt="${best.title}" loading="lazy"/>
+        <div class="spotlight-best-overlay"></div>
+        <div class="spotlight-best-badge" style="background:${clr};">BESTE WAHL</div>
+        <button class="spotlight-best-add ${bestWL?'active':''}" data-wl="${best.title}" onclick="toggleWL('${best.title}')">${bestWL?'♥':'+'}</button>
+        <div class="spotlight-best-info">
+          <div class="spotlight-best-title">${best.title}</div>
+          <div class="spotlight-best-genre">${best.genre} · ${best.yr}</div>
+          <div class="card-tags" style="margin-bottom:8px;">${best.tags.map(tagBadge).join('')}</div>
+          <div class="spotlight-best-row">
+            ${pltBadge(best.plt)}
+            <div style="display:flex;gap:7px;align-items:center;">
+              ${stars(best.r)}
+              <a href="https://www.youtube.com/watch?v=${best.yt}" target="_blank" class="trailer-link" style="background:${clr}22;border:1px solid ${clr}55;color:${clr};">▶ Trailer</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="spotlight-side">${sides.slice(2,4).map(smCard).join('')}</div>
+    </div>
+  </div>`;
+}
+
+// ─── BUILD HOME PAGE ──────────────────────────────────────────────────────────
+function buildHome() {
+  // Category grid
+  const cgEl = document.getElementById('homeCatGrid');
+  if (cgEl) {
+    cgEl.innerHTML = CATS.map(cat => {
+      const imgs = (CONTENT[cat.id]||[]).slice(0,3).map(i=>`<img src="${i.img}" alt="" loading="lazy"/>`).join('');
+      return `<div class="cat-tile" onclick="showPage('${cat.id}')">
+        <div class="cat-tile-imgs">${imgs}</div>
+        <div class="cat-tile-info">
+          <div class="cat-tile-row">
+            <div class="cat-tile-icon" style="background:${cat.clr}22;border:1px solid ${cat.clr}33;">${cat.emoji}</div>
+            <span class="cat-tile-name" style="color:${cat.clr};">${state.lang==='de'?cat.de:cat.en}</span>
+          </div>
+          <div class="cat-tile-sub">${(CONTENT[cat.id]||[]).length} Titel · ${cat.bot}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Trending
+  const allFlat = Object.values(CONTENT).flat();
+  const trending = allFlat.filter((_,i)=>i%2===0).slice(0,5);
+  const tEl = document.getElementById('trendingCards');
+  if (tEl) tEl.innerHTML = trending.map(item => {
+    const cat = CATS.find(c=>(CONTENT[c.id]||[]).find(i=>i.title===item.title))||CATS[0];
+    return cardHTML(item, cat.clr);
+  }).join('');
+
+  const hEl = document.getElementById('trendingHype');
+  if (hEl) hEl.innerHTML = trending.map((item,i) => `
+    <div class="hype-card">
+      <div class="hype-title">${item.title}</div>
+      <div class="hype-bar-bg"><div class="hype-bar" style="width:${85+i*3}%;background:#ff2d78;"></div></div>
+      <div class="hype-pct" style="color:#ff2d78;">${85+i*3}% Hype</div>
+    </div>`).join('');
+
+  // Top Rated
+  const topRated = [...allFlat].sort((a,b)=>b.r-a.r).slice(0,6);
+  const trEl = document.getElementById('topRatedCards');
+  if (trEl) trEl.innerHTML = topRated.map(item => {
+    const cat = CATS.find(c=>(CONTENT[c.id]||[]).find(i=>i.title===item.title))||CATS[0];
+    return cardHTML(item, cat.clr);
+  }).join('');
+
+  // Crossovers
+  const crosses = [
+    {from:'Breaking Bad',to:'Death Note',reason:'Anti-Held, moralisches Verfallen, Katz-und-Maus',catId:'anime',clr:'#ff6b00'},
+    {from:'True Detective',to:'Monster',reason:'Serienmörder-Thriller — absolutes Meisterwerk',catId:'anime',clr:'#ff6b00'},
+    {from:'Inception',to:'Paprika',reason:'Träume in Träumen — hat Nolan beeinflusst',catId:'anime',clr:'#ff6b00'},
+    {from:'The Walking Dead',to:'Invincible',reason:'Beide starten harmlos und werden brutal ernst',catId:'comics',clr:'#ffdd00'},
+  ];
+  const cEl = document.getElementById('crossovers');
+  if (cEl) cEl.innerHTML = crosses.map(x => `
+    <div class="crossover-item" style="border-color:${x.clr}22;" onclick="showPage('${x.catId}')">
+      <span class="crossover-from">Du liebst</span>
+      <span class="crossover-title">${x.from}</span>
+      <span class="crossover-arrow" style="color:${x.clr};">→</span>
+      <div style="flex:1;min-width:0;">
+        <div class="crossover-to" style="color:${x.clr};">${x.to}</div>
+        <div class="crossover-reason">${x.reason}</div>
+      </div>
+    </div>`).join('');
+
+  // Chips
+  renderHomeChips();
+  renderHistory();
+}
+
+function renderHomeChips() {
+  const chips = state.watchlist.length > 0
+    ? [`Was passt zu ${state.watchlist[0].title}?`,'Dark Thriller','Anime Einstieg','Marvel Run']
+    : ['Ich liebe Breaking Bad','Dark Thriller','Anime für Einsteiger','Bester Marvel Comic'];
+  const el = document.getElementById('homeChips');
+  if (el) el.innerHTML = chips.map(s =>
+    `<button class="chip" onclick="document.getElementById('homeSearch').value=this.textContent;">${s}</button>`
+  ).join('');
+}
+
+function renderHistory() {
+  const wrap = document.getElementById('historyWrap');
+  const el   = document.getElementById('historyChips');
+  if (!wrap || !el) return;
+  if (state.history.length === 0) { wrap.style.display='none'; return; }
+  wrap.style.display = 'block';
+  el.innerHTML = state.history.slice(-8).reverse().map(s =>
+    `<button class="history-chip" onclick="document.getElementById('homeSearch').value='${s}';">${s}</button>`
+  ).join('');
+}
+
+// ─── HOME AI SEARCH ───────────────────────────────────────────────────────────
+async function doHomeSearch() {
+  const q = document.getElementById('homeSearch')?.value.trim();
+  if (!q) return;
+  state.history = [...state.history.filter(x=>x!==q), q].slice(-12);
+  renderHistory();
+  const replyEl = document.getElementById('homeReply');
+  const replyTxt = document.getElementById('homeReplyText');
+  const sugBtn = document.getElementById('homeSugCatBtn');
+  if (!replyEl || !replyTxt) return;
+  replyEl.style.display = 'flex';
+  replyTxt.innerHTML = '<div style="display:flex;gap:4px;padding:5px 0;"><div class="dot" style="background:#ff2d78;width:7px;height:7px;border-radius:50%;"></div><div class="dot" style="background:#ff2d78;width:7px;height:7px;border-radius:50%;animation-delay:.2s;"></div><div class="dot" style="background:#ff2d78;width:7px;height:7px;border-radius:50%;animation-delay:.4s;"></div></div>';
+  sugBtn.style.display = 'none';
+  const wl = state.watchlist.length > 0 ? `Watchlist: ${state.watchlist.map(i=>i.title).join(', ')}.` : '';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Du bist ScreenBuddy. ${wl} Antworte auf Deutsch, 2-3 Sätze, enthusiastisch. Empfiehl Kategorie. Format: [Antwort] 🎯 Kategorie: [Filme|Serien|Anime|Manga|Comics|Cartoons]`,
+        messages:[{role:'user',content:q}]})
+    });
+    const d = await res.json();
+    const text = d.content?.map(b=>b.text||'').join('')||'';
+    const m = text.match(/Kategorie:\s*(Filme|Serien|Anime|Manga|Comics|Cartoons)/i);
+    if (m) {
+      const cat = CATS.find(c=>c.de.toLowerCase()===m[1].toLowerCase());
+      if (cat) {
+        state.sugCatId = cat.id;
+        sugBtn.style.display = 'inline-block';
+        sugBtn.textContent = `→ Zu ${cat.de}`;
+        sugBtn.style.cssText = `display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:5px 14px;border-radius:8px;border:none;cursor:pointer;background:${cat.clr}22;border:1px solid ${cat.clr}44;color:${cat.clr};`;
+      }
+    }
+    replyTxt.textContent = text.replace(/🎯\s*Kategorie:.*$/i,'').trim();
+  } catch(e) {
+    replyTxt.textContent = 'Netzwerkfehler 😅';
+  }
+}
+function goSugCat() {
+  if (state.sugCatId) showPage(state.sugCatId);
+}
+
+// ─── BUILD CATEGORY PAGE ──────────────────────────────────────────────────────
+function buildCatPage(catId) {
+  const cat = CATS.find(c=>c.id===catId);
+  const items = CONTENT[catId]||[];
+  const el = document.getElementById(`page-${catId}`);
+  if (!el || el.dataset.built) return;
+  el.dataset.built = '1';
+
+  const switcherBtns = CATS.filter(c=>c.id!==catId).map(c =>
+    `<button class="cat-switch-btn" style="border:1px solid ${c.clr}33;color:${c.clr};" onclick="showPage('${c.id}')">${c.emoji} ${state.lang==='de'?c.de:c.en}</button>`
+  ).join('');
+
+  const matchBars = items.map((item,i) => `
+    <div class="match-card">
+      <div style="font-size:10px;font-weight:700;color:var(--text);margin-bottom:5px;">${item.title}</div>
+      <div class="match-bar-bg"><div class="match-bar" style="width:${76+i*6}%;background:${cat.clr};"></div></div>
+      <div class="match-pct" style="color:${cat.clr};">${76+i*6}% Match</div>
+    </div>`).join('');
+
+  el.innerHTML = `
+  <div style="padding-bottom:80px;">
+    <!-- Cat hero -->
+    <div class="cat-hero" style="background:linear-gradient(160deg,${cat.clr}14 0%,var(--bg) 55%);">
+      <div class="cat-hero-inner">
+        <div id="catMascot-${catId}" style="flex-shrink:0;">${mascotSVG(cat.clr, 90)}</div>
+        <div class="cat-hero-text">
+          <div class="cat-label" style="color:${cat.clr};">KATEGORIE</div>
+          <div class="cat-name" style="color:${cat.clr};">${state.lang==='de'?cat.de:cat.en}</div>
+          <div class="cat-sub">${items.length} Titel · ${state.lang==='de'?cat.tDe:cat.tEn} ${cat.bot}</div>
+          <div class="cat-switcher">${switcherBtns}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-wrap" style="padding-top:24px;">
+      <!-- Ad top -->
+      ${!state.isPremium?`<div class="ad-banner" style="border-color:${cat.clr}33;">
+        <div class="ad-banner-inner">
+          <div class="ad-text-wrap"><span class="ad-label">WERBUNG</span>
+            <div><div class="ad-title">📣 Werbeplatz ${state.lang==='de'?cat.de:cat.en}</div><div class="ad-sub">ads@screenbuddy.app</div></div>
+          </div>
+          <button class="ad-btn" style="background:${cat.clr};color:#000;">Buchen</button>
+        </div>
+      </div>`:''}
+
+      <div class="section-label">ALLE TITEL</div>
+      <div class="cards-scroll" id="catCards-${catId}"></div>
+      <div class="match-scroll">${matchBars}</div>
+
+      ${spotlightHTML(items, cat.clr)}
+
+      <!-- Ad middle -->
+      ${!state.isPremium?`<div class="ad-banner ad-tall" style="border-color:#9b30ff44;">
+        <div class="ad-slot-box">
+          <div style="font-size:24px;margin-bottom:8px;">📣</div>
+          <div style="font-weight:700;color:var(--text);margin-bottom:4px;">Rectangle 300×250</div>
+          <div style="font-size:11px;">Google AdSense · ads@screenbuddy.app</div>
+        </div>
+      </div>`:''}
+
+      <div class="section-label">KI-CHAT — ${cat.bot.toUpperCase()}</div>
+      <div class="chat-box" style="border:1px solid ${cat.clr}28;">
+        <!-- Chat header -->
+        <div class="chat-header" style="border-bottom:1px solid ${cat.clr}18;background:${cat.clr}0a;">
+          <div class="chat-bot-avatar">${mascotSVG(cat.clr, 52)}</div>
+          <div>
+            <div class="chat-bot-name" style="color:${cat.clr};">${cat.bot}</div>
+            <div class="chat-bot-title">${state.lang==='de'?cat.tDe:cat.tEn}</div>
+          </div>
+          <div class="chat-header-right">
+            <div class="memory-chip" id="memChip-${catId}" style="display:none;">🧠 Memory AN</div>
+            <button class="mem-btn" onclick="openMemory()">🧠</button>
+            <div class="online-dot"></div>
+            <span class="online-txt">Online</span>
+          </div>
+        </div>
+        <!-- Messages -->
+        <div class="chat-msgs" id="chatMsgs-${catId}"></div>
+        <!-- Suggestions -->
+        <div class="chat-suggestions" id="chatSuggs-${catId}"></div>
+        <!-- Tools -->
+        <div class="chat-tools">
+          <button class="tool-btn ${state.isPremium?'':'locked'}" onclick="${state.isPremium?'':'openPremium()'}" title="${state.isPremium?'Sprachmemo':'Nur Premium'}">🎤</button>
+          <button class="tool-btn ${state.isPremium?'':'locked'}" onclick="${state.isPremium?`openVision('${catId}')`:'openPremium()'}" title="${state.isPremium?'Bild hochladen':'Nur Premium'}">📷</button>
+          <button class="tool-btn ${state.isPremium?'':'locked'}" onclick="${state.isPremium?'':'openPremium()'}" title="${state.isPremium?'Video':'Nur Premium'}">🎬</button>
+          ${!state.isPremium?`<span class="tool-only">👑 Nur Premium</span>`:''}
+          <input type="file" accept="image/*" id="visionInput-${catId}" style="display:none;" onchange="handleVision(event,'${catId}')"/>
+        </div>
+        <!-- Input -->
+        <div class="chat-input-row" style="border-top:1px solid ${cat.clr}15;">
+          <input class="chat-input" style="border:1px solid ${cat.clr}28;" id="chatInput-${catId}" placeholder="Frag ${cat.bot}…" onkeydown="if(event.key==='Enter')sendChat('${catId}')"/>
+          <button class="chat-send" style="background:linear-gradient(135deg,${cat.clr},${cat.acc});" onclick="sendChat('${catId}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2" fill="none"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ad bottom -->
+      ${!state.isPremium?`<div class="ad-banner" style="border-color:#00c8ff33;">
+        <div class="ad-banner-inner">
+          <div class="ad-text-wrap"><span class="ad-label">WERBUNG</span>
+            <div><div class="ad-title">📣 Footer Banner 728×90</div><div class="ad-sub">ads@screenbuddy.app</div></div>
+          </div>
+          <button class="ad-btn" style="background:#00c8ff;color:#000;">Buchen</button>
+        </div>
+      </div>`:''}
+    </div>
+  </div>`;
+
+  // Render cards
+  const cardsEl = document.getElementById(`catCards-${catId}`);
+  if (cardsEl) cardsEl.innerHTML = items.map(i=>cardHTML(i,cat.clr)).join('');
+
+  // Init chat
+  initChat(catId);
+}
+
+// ─── CHAT ─────────────────────────────────────────────────────────────────────
+function buildSystemPrompt(catId) {
+  const cat = CATS.find(c=>c.id===catId);
+  const map = {
+    filme:    `Du bist Zhan, eine begeisterte Filmexpertin. Empfiehl Filme, erkenne Crossovers, nenne Plattformen. Nie Spoiler. Enthusiastisch, auf Deutsch.`,
+    serien:   `Du bist Zara, dein smarter Serien-Guide (nur westliche Serien, kein Anime). Keine Spoiler. Auf Deutsch.`,
+    anime:    `Du bist Hoshi, ein total begeistertes Otaku-Oracle. Empfiehl Anime, erkenne Crossovers, nenne Plattformen. Keine Spoiler! Otaku-Energie! Auf Deutsch.`,
+    manga:    `Du bist Kira, die weise Manga-Meisterin. Empfiehl Manga, nenne Leseplattformen. Keine Spoiler. Auf Deutsch.`,
+    comics:   `Du bist Flash, der schnellste Comic-Kenner (Marvel, DC, Image). Empfiehl Runs. Keine Spoiler. Auf Deutsch.`,
+    cartoons: `Du bist Lumi, die kreative Cartoon-Fee. Empfiehl westliche Cartoons. Keine Spoiler. Auf Deutsch.`,
+  };
+  let p = map[catId]||map.filme;
+  if (state.user) p += ` Nutzer: ${state.user.name}.`;
+  if (state.memory.enabled) {
+    if (state.memory.likes.length)    p += ` Mag: ${state.memory.likes.join(', ')}.`;
+    if (state.memory.dislikes.length) p += ` Mag nicht: ${state.memory.dislikes.join(', ')}.`;
+  }
+  if (state.watchlist.length) p += ` Watchlist: ${state.watchlist.map(i=>i.title).join(', ')}. Nicht nochmal empfehlen.`;
+  if (state.history.length)   p += ` Zuletzt gesucht: ${state.history.slice(-4).join(', ')}.`;
+  p += ' Max 3-4 Sätze. Nenne immer die Streaming-Plattform!';
+  return p;
+}
+
+function initChat(catId) {
+  const cat = CATS.find(c=>c.id===catId);
+  if (!state.chatMsgs[catId]) {
+    state.chatMsgs[catId] = [];
+    let greet = `${cat.bot} ist online 👋`;
+    if (state.user) greet += ` — hey **${state.user.name}**!`;
+    if (state.memory.enabled && state.memory.likes.length) greet += ` Ich weiß du magst ${state.memory.likes.slice(0,2).join(' & ')}.`;
+    greet += state.watchlist.length > 0 ? ` Du hast ${state.watchlist.length} Titel auf der Watchlist. Was suchst du heute?` : ' Was willst du heute schauen?';
+    state.chatMsgs[catId].push({role:'ai', text:greet});
+  }
+  renderChat(catId);
+  renderChatSuggs(catId);
+}
+
+function renderChat(catId) {
+  const el = document.getElementById(`chatMsgs-${catId}`);
+  const cat = CATS.find(c=>c.id===catId);
+  if (!el || !cat) return;
+  el.innerHTML = (state.chatMsgs[catId]||[]).map(m => {
+    if (m.typing) {
+      return `<div class="chat-msg"><div class="chat-msg-avatar" style="background:linear-gradient(135deg,${cat.clr},${cat.acc});">${cat.emoji}</div><div class="chat-bubble"><div class="chat-typing"><div class="dot" style="background:${cat.clr};width:6px;height:6px;border-radius:50%;"></div><div class="dot" style="background:${cat.clr};width:6px;height:6px;border-radius:50%;animation-delay:.2s;"></div><div class="dot" style="background:${cat.clr};width:6px;height:6px;border-radius:50%;animation-delay:.4s;"></div></div></div></div>`;
+    }
+    if (m.role==='user') {
+      return `<div class="chat-msg user"><div class="chat-bubble user" style="background:${cat.clr}18;border-color:${cat.clr}33;">${m.text}</div></div>`;
+    }
+    return `<div class="chat-msg"><div class="chat-msg-avatar" style="background:linear-gradient(135deg,${cat.clr},${cat.acc});">${cat.emoji}</div><div class="chat-bubble">${m.text.replace(/\*\*(.*?)\*\*/g,'$1')}</div></div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderChatSuggs(catId) {
+  const el = document.getElementById(`chatSuggs-${catId}`);
+  const cat = CATS.find(c=>c.id===catId);
+  if (!el || !cat) return;
+  const suggs = [
+    state.watchlist.length>0 ? `Was passt zu ${state.watchlist[0].title}?` : 'Was ist trending?',
+    'Crossover-Tipp','Spoilerfreie Erklärung','Wo streamen?'
+  ];
+  el.innerHTML = suggs.map(s =>
+    `<button class="chat-sugg" style="border:1px solid ${cat.clr}28;color:${cat.clr}cc;" onclick="sendChatMsg('${catId}','${s}')">${s}</button>`
+  ).join('');
+}
+
+async function sendChat(catId) {
+  const input = document.getElementById(`chatInput-${catId}`);
+  if (!input) return;
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  await sendChatMsg(catId, msg);
+}
+
+async function sendChatMsg(catId, msg) {
+  if (!state.chatMsgs[catId]) state.chatMsgs[catId] = [];
+  state.chatMsgs[catId].push({role:'user', text:msg});
+  state.chatMsgs[catId].push({typing:true});
+  renderChat(catId);
+  const sys = buildSystemPrompt(catId);
+  const convHistory = state.chatMsgs[catId]
+    .filter(m=>m.role==='user')
+    .map(m=>({role:'user',content:m.text}));
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:convHistory})
+    });
+    const d = await res.json();
+    const reply = d.content?.map(b=>b.text||'').join('')||'Fehler – versuch nochmal!';
+    state.chatMsgs[catId] = state.chatMsgs[catId].filter(m=>!m.typing);
+    state.chatMsgs[catId].push({role:'ai', text:reply});
+  } catch {
+    state.chatMsgs[catId] = state.chatMsgs[catId].filter(m=>!m.typing);
+    state.chatMsgs[catId].push({role:'ai', text:'Netzwerkfehler 😅'});
+  }
+  renderChat(catId);
+}
+
+// Vision upload
+function openVision(catId) {
+  document.getElementById(`visionInput-${catId}`)?.click();
+}
+async function handleVision(e, catId) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const b64 = ev.target.result.split(',')[1];
+    if (!state.chatMsgs[catId]) state.chatMsgs[catId] = [];
+    state.chatMsgs[catId].push({role:'user', text:'[Bild hochgeladen]'});
+    state.chatMsgs[catId].push({typing:true});
+    renderChat(catId);
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,
+          system:'Du bist ein Entertainment-Experte. Erkenne Serie, Film, Anime oder Manga im Bild. Nenne Titel, Plattform, kurze Beschreibung spoilerfrei. Auf Deutsch, enthusiastisch.',
+          messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:file.type,data:b64}},{type:'text',text:'Was ist das?'}]}]})
+      });
+      const d = await res.json();
+      const reply = '📸 ' + (d.content?.map(b=>b.text||'').join('')||'Konnte nicht erkennen.');
+      state.chatMsgs[catId] = state.chatMsgs[catId].filter(m=>!m.typing);
+      state.chatMsgs[catId].push({role:'ai', text:reply});
+    } catch {
+      state.chatMsgs[catId] = state.chatMsgs[catId].filter(m=>!m.typing);
+      state.chatMsgs[catId].push({role:'ai', text:'Fehler beim Bild-Upload.'});
+    }
+    renderChat(catId);
+  };
+  reader.readAsDataURL(file);
+}
+
+// ─── PAGE ROUTING ─────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById(`page-${id}`);
+  if (pg) { pg.classList.add('active'); }
+  state.currentPage = id;
+
+  // Build cat page if needed
+  if (id !== 'home') buildCatPage(id);
+
+  // Update nav tabs
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.page === id);
+  });
+  document.querySelectorAll('.mob-tag').forEach(t => {
+    t.classList.toggle('active', t.dataset.mob === id);
+  });
+
+  window.scrollTo(0, 0);
+}
+
+// ─── MODALS ───────────────────────────────────────────────────────────────────
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove('open');
+}
+function openMemory() {
+  renderMemoryTags();
+  updateMemToggle();
+  document.getElementById('memoryModal')?.classList.add('open');
+}
+function openPremium() {
+  document.getElementById('premiumModal')?.classList.add('open');
+}
+function openAuth() {
+  if (state.user) { state.user = null; updateUserUI(); return; }
+  document.getElementById('authModal')?.classList.add('open');
+}
+function openWL() {
+  renderWL();
+  document.getElementById('wlPanel')?.classList.add('open');
+}
+function closeWL() {
+  document.getElementById('wlPanel')?.classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function switchAuthTab(mode) {
+  state.authMode = mode;
+  document.getElementById('authTabLogin').classList.toggle('active', mode==='login');
+  document.getElementById('authTabReg').classList.toggle('active', mode==='register');
+  document.getElementById('authNameWrap').style.display = mode==='register'?'block':'none';
+  document.getElementById('authSubmit').textContent = mode==='login'?'ANMELDEN':'REGISTRIEREN';
+}
+function doAuth() {
+  const email = document.getElementById('authEmail')?.value.trim();
+  if (!email) return;
+  const name = document.getElementById('authName')?.value.trim()||email.split('@')[0];
+  state.user = {name, email};
+  updateUserUI();
+  closeModal('authModal');
+}
+function doSocialAuth(provider) {
+  state.user = {name:provider+'-User', email:provider.toLowerCase()+'@sb.com'};
+  updateUserUI();
+  closeModal('authModal');
+}
+function updateUserUI() {
+  const btn = document.getElementById('userBtn');
+  const lbl = document.getElementById('userLabel');
+  if (btn && lbl) {
+    lbl.textContent = state.user ? state.user.name : 'Anmelden';
+    btn.style.color = state.user ? '#00e5c4' : '';
+  }
+  updateWelcome();
+}
+function updateWelcome() {
+  const chip = document.getElementById('welcomeChip');
+  const txt  = document.getElementById('welcomeText');
+  if (chip && txt && (state.user || state.watchlist.length > 0)) {
+    chip.style.display = 'flex';
+    txt.textContent = (state.user?`Willkommen zurück, ${state.user.name}! `:'')+
+      (state.watchlist.length>0?`${state.watchlist.length} Titel in Watchlist.`:'');
+  } else if (chip) {
+    chip.style.display = 'none';
+  }
+}
+
+// ─── PREMIUM ──────────────────────────────────────────────────────────────────
+function doPremium() {
+  alert('Demo: Premium freigeschaltet! ✓\n\nIn der Produktion würde hier der Zahlungsprozess starten.');
+  state.isPremium = true;
+  document.getElementById('premiumNavBtn').style.display = 'none';
+  document.getElementById('proBadge').style.display = 'flex';
+  closeModal('premiumModal');
+  // Rebuild cat pages to hide ads
+  CATS.forEach(c => {
+    const el = document.getElementById(`page-${c.id}`);
+    if (el) { el.dataset.built = ''; el.innerHTML = ''; }
+  });
+  if (state.currentPage !== 'home') buildCatPage(state.currentPage);
+}
+
+// ─── WATCHLIST RENDER ─────────────────────────────────────────────────────────
+function renderWL() {
+  const title = document.getElementById('wlTitle');
+  const content = document.getElementById('wlContent');
+  if (title) title.textContent = `WATCHLIST · ${state.watchlist.length}`;
+  if (!content) return;
+  if (state.watchlist.length === 0) {
+    content.innerHTML = '<div class="wl-empty">Noch leer<br/><small>Klick + auf einer Karte</small></div>';
+    return;
+  }
+  content.innerHTML = state.watchlist.map(item => `
+    <div class="wl-item">
+      <img class="wl-img" src="${item.img}" alt="${item.title}" loading="lazy"/>
+      <div class="wl-info">
+        <div class="wl-name">${item.title}</div>
+        <div class="wl-genre">${item.genre}</div>
+        ${pltBadge(item.plt)}
+      </div>
+      <button class="wl-remove" onclick="toggleWL('${item.title}');renderWL();">×</button>
+    </div>`).join('');
+}
+
+// ─── MEMORY ───────────────────────────────────────────────────────────────────
+function renderMemoryTags() {
+  const likesEl = document.getElementById('likeTags');
+  const disEl   = document.getElementById('dislikeTags');
+  if (likesEl) likesEl.innerHTML = state.memory.likes.map((l,i) =>
+    `<span class="mem-tag" style="background:#9b30ff22;border:1px solid #9b30ff44;color:#9b30ff;">${l}<button class="mem-tag-x" style="color:#9b30ff88;" onclick="removeMemTag('like',${i})">×</button></span>`
+  ).join('');
+  if (disEl) disEl.innerHTML = state.memory.dislikes.map((d,i) =>
+    `<span class="mem-tag" style="background:#ff2d7822;border:1px solid #ff2d7844;color:#ff2d78;">${d}<button class="mem-tag-x" style="color:#ff2d7888;" onclick="removeMemTag('dislike',${i})">×</button></span>`
+  ).join('');
+}
+function addMemTag(type) {
+  const input = document.getElementById(type==='like'?'likeInput':'dislikeInput');
+  if (!input || !input.value.trim()) return;
+  if (type==='like') state.memory.likes.push(input.value.trim());
+  else state.memory.dislikes.push(input.value.trim());
+  input.value = '';
+  renderMemoryTags();
+}
+function removeMemTag(type, i) {
+  if (type==='like') state.memory.likes.splice(i,1);
+  else state.memory.dislikes.splice(i,1);
+  renderMemoryTags();
+}
+function toggleMemory() {
+  state.memory.enabled = !state.memory.enabled;
+  updateMemToggle();
+}
+function updateMemToggle() {
+  const btn = document.getElementById('memToggleBtn');
+  if (!btn) return;
+  btn.textContent = state.memory.enabled ? 'Memory AN' : 'Memory AUS';
+  btn.style.background = state.memory.enabled ? '#9b30ff22' : 'var(--bg3)';
+  btn.style.borderColor = state.memory.enabled ? '#9b30ff' : 'var(--border)';
+  btn.style.color = state.memory.enabled ? '#9b30ff' : 'var(--text3)';
+  btn.style.border = `1px solid ${state.memory.enabled?'#9b30ff':'var(--border)'}`;
+  // Update chips in all open chat pages
+  document.querySelectorAll('[id^="memChip-"]').forEach(el => {
+    el.style.display = state.memory.enabled ? 'flex' : 'none';
+  });
+}
+
+// ─── THEME ────────────────────────────────────────────────────────────────────
+function toggleDark() {
+  state.dark = !state.dark;
+  document.body.classList.toggle('light', !state.dark);
+  const btn = document.getElementById('darkBtn');
+  if (btn) btn.innerHTML = state.dark
+    ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffdd00" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`
+    : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+}
+
+// ─── LANGUAGE ─────────────────────────────────────────────────────────────────
+function toggleLang() {
+  state.lang = state.lang==='de'?'en':'de';
+  document.getElementById('heroSub').textContent = state.lang==='de'
+    ? 'DEIN OTAKU × CINEMA × COMICS KI'
+    : 'YOUR OTAKU × CINEMA × COMICS AI';
+  // Refresh category tiles
+  buildHome();
+}
+
+// ─── MOBILE MENU ─────────────────────────────────────────────────────────────
+function toggleMobileMenu() {
+  const m = document.getElementById('mobMenu');
+  if (m) m.classList.toggle('open');
+}
+function closeMob() {
+  const m = document.getElementById('mobMenu');
+  if (m) m.classList.remove('open');
+}
+
+// ─── COOKIES ──────────────────────────────────────────────────────────────────
+function acceptCookies() {
+  document.getElementById('cookieBanner').style.display = 'none';
+  localStorage.setItem('sb_cookies','accepted');
+}
+function declineCookies() {
+  document.getElementById('cookieBanner').style.display = 'none';
+  localStorage.setItem('sb_cookies','declined');
+}
+if (localStorage.getItem('sb_cookies')) {
+  document.getElementById('cookieBanner').style.display = 'none';
+}
+
+// ─── POPUP AD ────────────────────────────────────────────────────────────────
+setTimeout(() => {
+  if (!state.isPremium) document.getElementById('popupAd')?.classList.add('open');
+}, 35000);
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  renderMascots();
+  renderColorDots();
+  buildHome();
+});
+</script>
+</body>
+</html>
